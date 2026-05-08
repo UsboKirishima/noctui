@@ -185,8 +185,7 @@ typedef struct {
  *   char enc[4];
  *   int n = utf8Encode(0x00E9, enc);  // n=2, enc="\xC3\xA9"
  */
-static int utf8Encode(uint32_t cp, char buf[4])
-{
+static int utf8Encode(uint32_t cp, char buf[4]) {
     if (cp <= 0x7F) {
         buf[0] = (char)cp;
         return 1;
@@ -231,8 +230,7 @@ typedef struct {
  *   Utf8Decoder d;
  *   utf8DecoderInit(&d);
  */
-static void utf8DecoderInit(Utf8Decoder *d)
-{
+static void utf8DecoderInit(Utf8Decoder *d) {
     d->state = 0;
     d->cp = 0;
 }
@@ -252,8 +250,7 @@ static void utf8DecoderInit(Utf8Decoder *d)
  *   if (utf8DecoderFeed(&d, data[0])) ...  // returns 0
  *   if (utf8DecoderFeed(&d, data[1])) ...  // returns 1, d.cp = 0x00E9
  */
-static int utf8DecoderFeed(Utf8Decoder *d, unsigned char byte)
-{
+static int utf8DecoderFeed(Utf8Decoder *d, unsigned char byte) {
     if (d->state == 0) {
         if (byte < 0x80) {
             d->cp = byte;
@@ -294,8 +291,7 @@ static int utf8DecoderFeed(Utf8Decoder *d, unsigned char byte)
  * Example:
  *   if (isWideCp(0x4E00)) { ... }  // CJK ideograph → wide
  */
-static int isWideCp(uint32_t cp)
-{
+static int isWideCp(uint32_t cp) {
     if (cp >= 0x1100 &&
         (cp <= 0x115F || cp == 0x2329 || cp == 0x232A ||
          (cp >= 0x2E80 && cp <= 0x2EFF) ||
@@ -347,8 +343,7 @@ static int isWideCp(uint32_t cp)
  * Example:
  *   int idx = rgbToAnsi256(255, 0, 0);  // ≈ 196 (bright red)
  */
-static int rgbToAnsi256(uint8_t r, uint8_t g, uint8_t b)
-{
+static int rgbToAnsi256(uint8_t r, uint8_t g, uint8_t b) {
     if (r == g && g == b) {
         if (r < 8) return 16;
         if (r > 248) return 231;
@@ -373,8 +368,7 @@ static int rgbToAnsi256(uint8_t r, uint8_t g, uint8_t b)
  *   buffer capacity would be exceeded.
  * Thread Safety: Only safe to call from the render thread.
  */
-static int outAppend(noctuiCtx *ctx, const char *data, size_t len)
-{
+static int outAppend(noctuiCtx *ctx, const char *data, size_t len) {
     if (ctx->out_len + len > ctx->out_cap)
         return NOCTUI_ERR_OVERFLOW;
     memcpy(ctx->out_buf + ctx->out_len, data, len);
@@ -394,8 +388,7 @@ static int outAppend(noctuiCtx *ctx, const char *data, size_t len)
  *          NOCTUI_ERR_IO if vsnprintf fails.
  * Thread Safety: Only safe to call from the render thread.
  */
-static int outPrintf(noctuiCtx *ctx, const char *fmt, ...)
-{
+static int outPrintf(noctuiCtx *ctx, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     size_t avail = ctx->out_cap - ctx->out_len;
@@ -420,8 +413,7 @@ static int outPrintf(noctuiCtx *ctx, const char *fmt, ...)
  * Returns: NOCTUI_OK or NOCTUI_ERR_OVERFLOW.
  * Thread Safety: Only safe to call from the render thread.
  */
-static int outMoveCursor(noctuiCtx *ctx, int col, int row)
-{
+static int outMoveCursor(noctuiCtx *ctx, int col, int row) {
     return outPrintf(ctx, "\033[%d;%dH", row + 1, col + 1);
 }
 
@@ -434,8 +426,7 @@ static int outMoveCursor(noctuiCtx *ctx, int col, int row)
  * Returns: NOCTUI_OK or NOCTUI_ERR_OVERFLOW.
  * Thread Safety: Only safe to call from the render thread.
  */
-static int outWriteCodepoint(noctuiCtx *ctx, uint32_t cp)
-{
+static int outWriteCodepoint(noctuiCtx *ctx, uint32_t cp) {
     char enc[4];
     int n = utf8Encode(cp, enc);
     return outAppend(ctx, enc, (size_t)n);
@@ -455,8 +446,7 @@ static int outWriteCodepoint(noctuiCtx *ctx, uint32_t cp)
  * Returns: NOCTUI_OK or NOCTUI_ERR_OVERFLOW.
  * Thread Safety: Only safe to call from the render thread.
  */
-static int outSetAttr(noctuiCtx *ctx, NoctuiAttr attr)
-{
+static int outSetAttr(noctuiCtx *ctx, NoctuiAttr attr) {
     uint8_t t = (uint8_t)(attr & 0xFF);
     uint16_t cm = (uint16_t)((attr >> 8) & 0xFF);
 
@@ -542,8 +532,7 @@ static int parseSgrMouse(int cb, int cx, int cy, NoctuiEvent *ev);
  *   InputParser p;
  *   parserInit(&p);
  */
-static void parserInit(InputParser *p)
-{
+static void parserInit(InputParser *p) {
     memset(p, 0, sizeof(*p));
 }
 
@@ -567,8 +556,7 @@ static void parserInit(InputParser *p)
  * Thread Safety: Fully reentrant; no shared state.
  */
 static int parserFeed(InputParser *p, unsigned char byte,
-                      NoctuiEvent *ev)
-{
+                      NoctuiEvent *ev) {
     memset(ev, 0, sizeof(*ev));
 
     switch (p->state) {
@@ -719,8 +707,7 @@ static int parserFeed(InputParser *p, unsigned char byte,
  * Returns: 1 (always produces a valid event).
  * Thread Safety: Fully reentrant.
  */
-static int parseSgrMouse(int cb, int cx, int cy, NoctuiEvent *ev)
-{
+static int parseSgrMouse(int cb, int cx, int cy, NoctuiEvent *ev) {
     ev->type = NOCTUI_EV_MOUSE;
     ev->data.mouse.button = (uint8_t)(cb & 0x03);
     if (cb & 0x20) ev->data.mouse.action = 2;  /* Release */
@@ -754,8 +741,7 @@ static int parseSgrMouse(int cb, int cx, int cy, NoctuiEvent *ev)
  * Thread Safety: Fully reentrant.
  */
 static int parseCsi(InputParser *p, unsigned char final,
-                    NoctuiEvent *ev)
-{
+                    NoctuiEvent *ev) {
     int nparams = p->csi_nparams + 1;
     int p0 = p->csi_params[0];
     int p1 = p->csi_params[1];
@@ -833,8 +819,7 @@ key_done:
  * Thread Safety: Fully reentrant.
  */
 static int parseSs3(InputParser *p, unsigned char final,
-                    NoctuiEvent *ev)
-{
+                    NoctuiEvent *ev) {
     (void)p;
     switch (final) {
     case 'P': ev->data.key.key = NOCTUI_KEY_F1;  goto ss3_key;
@@ -864,8 +849,7 @@ ss3_key:
  * Thread Safety: Runs on a dedicated thread; reads stdin and
  *   writes to ev_ring (producer side of lock-free queue).
  */
-static void *inputThreadFn(void *arg)
-{
+static void *inputThreadFn(void *arg) {
     noctuiCtx *ctx = (noctuiCtx *)arg;
     InputParser parser;
     parserInit(&parser);
@@ -912,8 +896,7 @@ static void *inputThreadFn(void *arg)
  *   failure).
  * Thread Safety: Only safe to call from the render thread.
  */
-static int allocateBuffers(noctuiCtx *ctx, int cols, int rows)
-{
+static int allocateBuffers(noctuiCtx *ctx, int cols, int rows) {
     size_t n = (size_t)cols * (size_t)rows;
     size_t sz = n * sizeof(NoctuiCell);
 
@@ -947,8 +930,7 @@ static int allocateBuffers(noctuiCtx *ctx, int cols, int rows)
  *   cell: Cell to reset (must not be NULL).
  * Thread Safety: Fully reentrant.
  */
-static void setDefaultCell(NoctuiCell *cell)
-{
+static void setDefaultCell(NoctuiCell *cell) {
     cell->cp = ' ';
     cell->attr = 0;
     cell->width = 1;
@@ -963,8 +945,7 @@ static void setDefaultCell(NoctuiCell *cell)
  *
  * Thread Safety: Called during process exit; no concurrent calls.
  */
-static void atexitCleanup(void)
-{
+static void atexitCleanup(void) {
     noctuiCtx *ctx = sig_state.ctx;
     if (!ctx) return;
     if (atomic_exchange(&ctx->input_running, 0))
@@ -996,8 +977,7 @@ static void atexitCleanup(void)
  *   ctx: Context whose terminal state to restore.
  * Thread Safety: Not safe; only called from signal handlers.
  */
-static void sigRestoreTerm(noctuiCtx *ctx)
-{
+static void sigRestoreTerm(noctuiCtx *ctx) {
     const char *seq;
     if (!(ctx->flags & NOCTUI_FLAG_NO_ALT_SCREEN))
         seq = "\033[?1049l\033[?25h";
@@ -1015,8 +995,7 @@ static void sigRestoreTerm(noctuiCtx *ctx)
  *   ctx: Context whose terminal to restore.
  * Thread Safety: Not safe; only called from signal handlers.
  */
-static void sigRestoreTermAsync(noctuiCtx *ctx)
-{
+static void sigRestoreTermAsync(noctuiCtx *ctx) {
     const char *seq;
     if (!(ctx->flags & NOCTUI_FLAG_NO_ALT_SCREEN))
         seq = "\033[?1049l\033[?25h";
@@ -1028,8 +1007,7 @@ static void sigRestoreTermAsync(noctuiCtx *ctx)
 /* SIGINT handler: restore the terminal, re-raise the signal with
  * the default disposition so the process terminates normally.
  */
-static void sigIntHandler(int signo)
-{
+static void sigIntHandler(int signo) {
     (void)signo;
     noctuiCtx *ctx = sig_state.ctx;
     if (ctx) {
@@ -1042,8 +1020,7 @@ static void sigIntHandler(int signo)
 /* SIGTERM handler: restore the terminal, re-raise the signal with
  * the default disposition so the process terminates normally.
  */
-static void sigTermHandler(int signo)
-{
+static void sigTermHandler(int signo) {
     (void)signo;
     noctuiCtx *ctx = sig_state.ctx;
     if (ctx) {
@@ -1057,8 +1034,7 @@ static void sigTermHandler(int signo)
  * operations, then re-raise with default disposition.  No tcsetattr
  * call (not async-signal-safe).
  */
-static void sigSegvHandler(int signo)
-{
+static void sigSegvHandler(int signo) {
     (void)signo;
     noctuiCtx *ctx = sig_state.ctx;
     if (ctx)
@@ -1070,8 +1046,7 @@ static void sigSegvHandler(int signo)
 /* SIGWINCH handler: set the resize_pending flag so the render
  * loop picks up the new terminal size on the next present.
  */
-static void sigWinchHandler(int signo)
-{
+static void sigWinchHandler(int signo) {
     (void)signo;
     noctuiCtx *ctx = sig_state.ctx;
     if (ctx)
@@ -1102,8 +1077,7 @@ static void sigWinchHandler(int signo)
  *   noctuiCtx *ctx = noctui_init();
  *   if (!ctx) { fprintf(stderr, "init failed\n"); return 1; }
  */
-noctuiCtx *noctui_init(void)
-{
+noctuiCtx *noctui_init(void) {
     noctuiCtx *ctx = (noctuiCtx *)xcalloc(1, sizeof(noctuiCtx));
 
     ctx->fps_limit = NOCTUI_DEFAULT_FPS;
@@ -1172,8 +1146,7 @@ fail:
  * Example:
  *   noctui_destroy(ctx);
  */
-void noctui_destroy(noctuiCtx *ctx)
-{
+void noctui_destroy(noctuiCtx *ctx) {
     if (!ctx) return;
 
     if (atomic_exchange(&ctx->input_running, 0))
@@ -1199,8 +1172,7 @@ void noctui_destroy(noctuiCtx *ctx)
  * Returns: 0 on success, -1 on error.
  * Thread Safety: Not safe to call concurrently.
  */
-int noctui_enter_raw_mode(noctuiCtx *ctx)
-{
+int noctui_enter_raw_mode(noctuiCtx *ctx) {
     if (!ctx) return -1;
     return noctui__enter_raw_mode(&ctx->saved_termios);
 }
@@ -1212,8 +1184,7 @@ int noctui_enter_raw_mode(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Not safe to call concurrently.
  */
-void noctui_exit_raw_mode(noctuiCtx *ctx)
-{
+void noctui_exit_raw_mode(noctuiCtx *ctx) {
     if (!ctx) return;
     noctui__exit_raw_mode(&ctx->saved_termios);
 }
@@ -1227,8 +1198,7 @@ void noctui_exit_raw_mode(noctuiCtx *ctx)
  * Returns: Width in cells, or 0 if ctx is NULL.
  * Thread Safety: Safe to call from any thread (uses atomic load).
  */
-int noctui_width(const noctuiCtx *ctx)
-{
+int noctui_width(const noctuiCtx *ctx) {
     return ctx ? atomic_load(&((noctuiCtx *)ctx)->cols) : 0;
 }
 
@@ -1239,8 +1209,7 @@ int noctui_width(const noctuiCtx *ctx)
  * Returns: Height in cells, or 0 if ctx is NULL.
  * Thread Safety: Safe to call from any thread (uses atomic load).
  */
-int noctui_height(const noctuiCtx *ctx)
-{
+int noctui_height(const noctuiCtx *ctx) {
     return ctx ? atomic_load(&((noctuiCtx *)ctx)->rows) : 0;
 }
 
@@ -1251,8 +1220,7 @@ int noctui_height(const noctuiCtx *ctx)
  * Returns: 1 if true colour is supported, 0 otherwise.
  * Thread Safety: Safe to call from any thread.
  */
-int noctui_has_truecolor(const noctuiCtx *ctx)
-{
+int noctui_has_truecolor(const noctuiCtx *ctx) {
     return ctx && (ctx->caps & NOCTUI_CAP_TRUECOLOR) ? 1 : 0;
 }
 
@@ -1263,8 +1231,7 @@ int noctui_has_truecolor(const noctuiCtx *ctx)
  * Returns: 1 if 256-colour is supported, 0 otherwise.
  * Thread Safety: Safe to call from any thread.
  */
-int noctui_has_256color(const noctuiCtx *ctx)
-{
+int noctui_has_256color(const noctuiCtx *ctx) {
     return ctx && (ctx->caps & NOCTUI_CAP_256COLOR) ? 1 : 0;
 }
 
@@ -1277,8 +1244,7 @@ int noctui_has_256color(const noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_clear(noctuiCtx *ctx)
-{
+void noctui_clear(noctuiCtx *ctx) {
     if (!ctx) return;
     for (size_t i = 0; i < ctx->buf_len; i++)
         setDefaultCell(&ctx->back[i]);
@@ -1309,8 +1275,7 @@ void noctui_clear(noctuiCtx *ctx)
  *   noctui_put_cell(ctx, 0, 0, 'X', 0);
  *   int err = noctui_present(ctx);
  */
-int noctui_present(noctuiCtx *ctx)
-{
+int noctui_present(noctuiCtx *ctx) {
     if (!ctx) return -1;
 
     /* Handle pending resize */
@@ -1407,8 +1372,7 @@ int noctui_present(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_invalidate(noctuiCtx *ctx)
-{
+void noctui_invalidate(noctuiCtx *ctx) {
     if (!ctx) return;
     memset(ctx->front, 0, ctx->buf_len * sizeof(NoctuiCell));
 }
@@ -1420,8 +1384,7 @@ void noctui_invalidate(noctuiCtx *ctx)
  *   fps: Frames per second target (0 = unlimited).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_set_fps_limit(noctuiCtx *ctx, unsigned int fps)
-{
+void noctui_set_fps_limit(noctuiCtx *ctx, unsigned int fps) {
     if (ctx) ctx->fps_limit = fps;
 }
 
@@ -1437,8 +1400,7 @@ void noctui_set_fps_limit(noctuiCtx *ctx, unsigned int fps)
  * Returns: Pointer to the NoctuiCell, or NULL if out of bounds.
  * Thread Safety: Only safe to call from the render thread.
  */
-static NoctuiCell *cellAt(noctuiCtx *ctx, int x, int y)
-{
+static NoctuiCell *cellAt(noctuiCtx *ctx, int x, int y) {
     int cols = atomic_load(&ctx->cols);
     int rows = atomic_load(&ctx->rows);
     if (x < 0 || x >= cols || y < 0 || y >= rows)
@@ -1464,8 +1426,7 @@ static NoctuiCell *cellAt(noctuiCtx *ctx, int x, int y)
  *   noctui_put_cell(ctx, 5, 3, 0x2605, attr);  // ★
  */
 void noctui_put_cell(noctuiCtx *ctx, int x, int y,
-                     uint32_t cp, NoctuiAttr attr)
-{
+                     uint32_t cp, NoctuiAttr attr) {
     if (!ctx) return;
     NoctuiCell *c = cellAt(ctx, x, y);
     if (!c) return;
@@ -1504,8 +1465,7 @@ void noctui_put_cell(noctuiCtx *ctx, int x, int y,
  *   noctui_put_str_n(ctx, 0, 0, "Hello", 5, attr);
  */
 int noctui_put_str_n(noctuiCtx *ctx, int x, int y,
-                     const char *str, size_t n, NoctuiAttr attr)
-{
+                     const char *str, size_t n, NoctuiAttr attr) {
     if (!ctx || !str) return 0;
     int cols = atomic_load(&ctx->cols);
     int consumed = 0;
@@ -1536,8 +1496,7 @@ int noctui_put_str_n(noctuiCtx *ctx, int x, int y,
  * Thread Safety: Only safe to call from the render thread.
  */
 int noctui_put_str(noctuiCtx *ctx, int x, int y,
-                   const char *str, NoctuiAttr attr)
-{
+                   const char *str, NoctuiAttr attr) {
     if (!str) return 0;
     return noctui_put_str_n(ctx, x, y, str, strlen(str), attr);
 }
@@ -1568,8 +1527,7 @@ static const uint32_t box_chars[4][6] = {
  */
 void noctui_draw_box(noctuiCtx *ctx, int x, int y,
                      int w, int h,
-                     NoctuiBoxStyle style, NoctuiAttr attr)
-{
+                     NoctuiBoxStyle style, NoctuiAttr attr) {
     if (!ctx || w < 2 || h < 2) return;
     unsigned int s = style < 4 ? (unsigned int)style : 0;
     const uint32_t *c = box_chars[s];
@@ -1604,8 +1562,7 @@ void noctui_draw_box(noctuiCtx *ctx, int x, int y,
  */
 void noctui_fill_rect(noctuiCtx *ctx, int x, int y,
                       int w, int h,
-                      uint32_t cp, NoctuiAttr attr)
-{
+                      uint32_t cp, NoctuiAttr attr) {
     if (!ctx) return;
     for (int j = 0; j < h; j++)
         for (int i = 0; i < w; i++)
@@ -1634,8 +1591,7 @@ static const uint32_t vline_chars[4] = {
  * Thread Safety: Only safe to call from the render thread.
  */
 void noctui_draw_hline(noctuiCtx *ctx, int x, int y, int len,
-                       NoctuiLineStyle style, NoctuiAttr attr)
-{
+                       NoctuiLineStyle style, NoctuiAttr attr) {
     if (!ctx) return;
     unsigned int s = style < 4 ? (unsigned int)style : 0;
     uint32_t ch = hline_chars[s];
@@ -1655,8 +1611,7 @@ void noctui_draw_hline(noctuiCtx *ctx, int x, int y, int len,
  * Thread Safety: Only safe to call from the render thread.
  */
 void noctui_draw_vline(noctuiCtx *ctx, int x, int y, int len,
-                       NoctuiLineStyle style, NoctuiAttr attr)
-{
+                       NoctuiLineStyle style, NoctuiAttr attr) {
     if (!ctx) return;
     unsigned int s = style < 4 ? (unsigned int)style : 0;
     uint32_t ch = vline_chars[s];
@@ -1684,8 +1639,7 @@ void noctui_draw_vline(noctuiCtx *ctx, int x, int y, int len,
  */
 void noctui_scroll_region(noctuiCtx *ctx, int x, int y,
                           int w, int h,
-                          int n, NoctuiScrollDir direction)
-{
+                          int n, NoctuiScrollDir direction) {
     if (!ctx || n <= 0) return;
     int cols = atomic_load(&ctx->cols);
     int rows = atomic_load(&ctx->rows);
@@ -1752,8 +1706,7 @@ void noctui_scroll_region(noctuiCtx *ctx, int x, int y,
 NoctuiAttr noctui_attr_rgb(const noctuiCtx *ctx,
                             uint8_t fr, uint8_t fg, uint8_t fb,
                             uint8_t br, uint8_t bg, uint8_t bb,
-                            uint8_t text_attrs)
-{
+                            uint8_t text_attrs) {
     NoctuiAttr attr = text_attrs;
 
     if (ctx && (ctx->caps & NOCTUI_CAP_TRUECOLOR)) {
@@ -1787,8 +1740,7 @@ NoctuiAttr noctui_attr_rgb(const noctuiCtx *ctx,
  *   NoctuiAttr a = noctui_attr_256(196, 0, 0);  // red on black
  */
 NoctuiAttr noctui_attr_256(uint8_t fg_idx, uint8_t bg_idx,
-                            uint8_t text_attrs)
-{
+                            uint8_t text_attrs) {
     NoctuiAttr attr = text_attrs;
     attr |= NOCTUI_CM_256_FG | NOCTUI_CM_256_BG;
     attr |= (NoctuiAttr)fg_idx << 40;
@@ -1805,8 +1757,7 @@ NoctuiAttr noctui_attr_256(uint8_t fg_idx, uint8_t bg_idx,
  * Example:
  *   NoctuiAttr a = noctui_attr_default(NOCTUI_ATTR_UNDERLINE);
  */
-NoctuiAttr noctui_attr_default(uint8_t text_attrs)
-{
+NoctuiAttr noctui_attr_default(uint8_t text_attrs) {
     NoctuiAttr attr = text_attrs;
     attr |= NOCTUI_CM_DEFAULT_FG | NOCTUI_CM_DEFAULT_BG;
     return attr;
@@ -1828,8 +1779,7 @@ NoctuiAttr noctui_attr_default(uint8_t text_attrs)
  *       // handle ev
  *   }
  */
-int noctui_poll_event(noctuiCtx *ctx, NoctuiEvent *ev)
-{
+int noctui_poll_event(noctuiCtx *ctx, NoctuiEvent *ev) {
     if (!ctx || !ev) return 0;
     size_t tail = atomic_load(&ctx->ev_tail);
     size_t head = atomic_load(&ctx->ev_head);
@@ -1860,8 +1810,7 @@ int noctui_poll_event(noctuiCtx *ctx, NoctuiEvent *ev)
  *   }
  */
 int noctui_wait_event(noctuiCtx *ctx, NoctuiEvent *ev,
-                      int timeout_ms)
-{
+                      int timeout_ms) {
     if (!ctx || !ev) return -1;
 
     if (!atomic_exchange(&ctx->input_running, 1)) {
@@ -1900,8 +1849,7 @@ int noctui_wait_event(noctuiCtx *ctx, NoctuiEvent *ev,
  * Example:
  *   noctui_enable_mouse(ctx, NOCTUI_MOUSE_DRAG);
  */
-void noctui_enable_mouse(noctuiCtx *ctx, uint8_t mode)
-{
+void noctui_enable_mouse(noctuiCtx *ctx, uint8_t mode) {
     if (!ctx) return;
     (void)mode;
     write(STDOUT_FILENO, "\033[?1006h\033[?1000h", 14);
@@ -1917,8 +1865,7 @@ void noctui_enable_mouse(noctuiCtx *ctx, uint8_t mode)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_disable_mouse(noctuiCtx *ctx)
-{
+void noctui_disable_mouse(noctuiCtx *ctx) {
     if (!ctx) return;
     write(STDOUT_FILENO,
           "\033[?1006l\033[?1000l\033[?1002l\033[?1003l", 28);
@@ -1930,8 +1877,7 @@ void noctui_disable_mouse(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_enable_focus_events(noctuiCtx *ctx)
-{
+void noctui_enable_focus_events(noctuiCtx *ctx) {
     if (!ctx) return;
     write(STDOUT_FILENO, "\033[?1004h", 8);
 }
@@ -1942,8 +1888,7 @@ void noctui_enable_focus_events(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_disable_focus_events(noctuiCtx *ctx)
-{
+void noctui_disable_focus_events(noctuiCtx *ctx) {
     if (!ctx) return;
     write(STDOUT_FILENO, "\033[?1004l", 8);
 }
@@ -1954,8 +1899,7 @@ void noctui_disable_focus_events(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_enable_bracketed_paste(noctuiCtx *ctx)
-{
+void noctui_enable_bracketed_paste(noctuiCtx *ctx) {
     if (!ctx) return;
     write(STDOUT_FILENO, "\033[?2004h", 8);
 }
@@ -1966,8 +1910,7 @@ void noctui_enable_bracketed_paste(noctuiCtx *ctx)
  *   ctx: Context (may be NULL).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_disable_bracketed_paste(noctuiCtx *ctx)
-{
+void noctui_disable_bracketed_paste(noctuiCtx *ctx) {
     if (!ctx) return;
     write(STDOUT_FILENO, "\033[?2004l", 8);
 }
@@ -1984,8 +1927,7 @@ void noctui_disable_bracketed_paste(noctuiCtx *ctx)
  *   fprintf(stderr, "noctui error: %s\n",
  *           noctui_strerror(ret));
  */
-const char *noctui_strerror(int err)
-{
+const char *noctui_strerror(int err) {
     switch (err) {
     case NOCTUI_OK:           return "No error";
     case NOCTUI_ERR_NOMEM:    return "Out of memory";
@@ -2007,8 +1949,7 @@ const char *noctui_strerror(int err)
  *   fp:  FILE pointer to log to (may be NULL to disable logging).
  * Thread Safety: Only safe to call from the render thread.
  */
-void noctui_set_log(noctuiCtx *ctx, FILE *fp)
-{
+void noctui_set_log(noctuiCtx *ctx, FILE *fp) {
     if (ctx) ctx->log_fp = fp;
 }
 
@@ -2022,8 +1963,7 @@ void noctui_set_log(noctuiCtx *ctx, FILE *fp)
  * Example:
  *   noctui_set_title(ctx, "My Application");
  */
-void noctui_set_title(noctuiCtx *ctx, const char *str)
-{
+void noctui_set_title(noctuiCtx *ctx, const char *str) {
     if (!ctx || !str) return;
     char safe[256];
     size_t j = 0;
@@ -2058,8 +1998,7 @@ void noctui_set_title(noctuiCtx *ctx, const char *str)
  *   noctui_set_resize_callback(ctx, on_resize, NULL);
  */
 void noctui_set_resize_callback(noctuiCtx *ctx,
-                                NoctuiResizeFn fn, void *user)
-{
+                                NoctuiResizeFn fn, void *user) {
     if (!ctx) return;
     ctx->resize_cb = fn;
     ctx->resize_cb_user = user;
@@ -2079,8 +2018,7 @@ void noctui_set_resize_callback(noctuiCtx *ctx,
  * Example:
  *   noctui_set_flag(ctx, NOCTUI_FLAG_NO_ALT_SCREEN, 1);
  */
-void noctui_set_flag(noctuiCtx *ctx, uint32_t flag, int val)
-{
+void noctui_set_flag(noctuiCtx *ctx, uint32_t flag, int val) {
     if (!ctx) return;
     if (val)
         ctx->flags |= flag;

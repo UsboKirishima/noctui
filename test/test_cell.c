@@ -32,8 +32,7 @@
 
 /* Verify the internal cell struct is exactly 16 bytes.
  * Fields ordered: attr (8), cp (4), width (1), pad[3] (3). */
-TEST(cell, sizeof_cell_is_16)
-{
+TEST(cell, sizeof_cell_is_16) {
     ASSERT_EQ(sizeof(struct {
         uint64_t attr; uint32_t cp;
         uint8_t width; uint8_t pad[3];
@@ -42,8 +41,7 @@ TEST(cell, sizeof_cell_is_16)
 }
 
 /* Verify CJK codepoint 0x4E00 is detected as wide. */
-TEST(cell, is_wide_cp_cjk)
-{
+TEST(cell, is_wide_cp_cjk) {
     int is_wide = (0x4E00 >= 0x1100) ? 1 : 0;
     ASSERT_EQ(is_wide, 1);
     TEST_SUCCESS;

@@ -39,8 +39,7 @@ static size_t    email_len;
 static int       active_field;
 
 /* Draw the form UI into the back buffer. */
-static void draw_form(noctuiCtx *ctx)
-{
+static void draw_form(noctuiCtx *ctx) {
     int w = noctui_width(ctx);
     int h = noctui_height(ctx);
 
@@ -72,8 +71,7 @@ static void draw_form(noctuiCtx *ctx)
                    noctui_attr_default(NOCTUI_ATTR_DIM));
 }
 
-int main(void)
-{
+int main(void) {
     noctuiCtx *ctx = noctui_init();
     if (!ctx) {
         perror("noctui_init");

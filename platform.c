@@ -62,8 +62,7 @@
  *   struct termios saved;
  *   if (noctui__enter_raw_mode(&saved) < 0) { error... }
  */
-int noctui__enter_raw_mode(struct termios *saved)
-{
+int noctui__enter_raw_mode(struct termios *saved) {
     struct termios raw;
     if (tcgetattr(STDIN_FILENO, saved) < 0)
         return -1;
@@ -89,8 +88,7 @@ int noctui__enter_raw_mode(struct termios *saved)
  * Example:
  *   noctui__exit_raw_mode(&saved);
  */
-void noctui__exit_raw_mode(struct termios *saved)
-{
+void noctui__exit_raw_mode(struct termios *saved) {
     tcsetattr(STDIN_FILENO, TCSAFLUSH, saved);
 }
 
@@ -107,8 +105,7 @@ void noctui__exit_raw_mode(struct termios *saved)
  *   if (noctui__get_term_size(&c, &r) == 0)
  *       printf("Terminal is %dx%d\n", c, r);
  */
-int noctui__get_term_size(int *cols, int *rows)
-{
+int noctui__get_term_size(int *cols, int *rows) {
     struct winsize ws;
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) < 0)
         return -1;
@@ -134,8 +131,7 @@ int noctui__get_term_size(int *cols, int *rows)
  *   int caps = noctui__detect_caps();
  *   if (caps & NOCTUI_CAP_TRUECOLOR) { ... }
  */
-int noctui__detect_caps(void)
-{
+int noctui__detect_caps(void) {
     int caps = 0;
     const char *ct = getenv("COLORTERM");
     if (ct) {
@@ -178,8 +174,7 @@ int noctui__detect_caps(void)
  *   int rc = noctui__poll_stdin(50);
  *   if (rc > 0) { read(STDIN_FILENO, &ch, 1); }
  */
-int noctui__poll_stdin(int timeout_ms)
-{
+int noctui__poll_stdin(int timeout_ms) {
     struct pollfd pfd;
     pfd.fd = STDIN_FILENO;
     pfd.events = POLLIN;

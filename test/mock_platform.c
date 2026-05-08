@@ -43,39 +43,33 @@ static struct {
 } mock;
 
 /* Initialise the mock platform with fixed dimensions and caps. */
-void mock_platform_init(int cols, int rows, int caps)
-{
+void mock_platform_init(int cols, int rows, int caps) {
     mock.mock_cols = cols;
     mock.mock_rows = rows;
     mock.mock_caps = caps;
     mock.stdin_available = 0;
 }
 
-int noctui__enter_raw_mode(struct termios *saved)
-{
+int noctui__enter_raw_mode(struct termios *saved) {
     (void)saved;
     return 0;
 }
 
-void noctui__exit_raw_mode(struct termios *saved)
-{
+void noctui__exit_raw_mode(struct termios *saved) {
     (void)saved;
 }
 
-int noctui__get_term_size(int *cols, int *rows)
-{
+int noctui__get_term_size(int *cols, int *rows) {
     *cols = mock.mock_cols;
     *rows = mock.mock_rows;
     return 0;
 }
 
-int noctui__detect_caps(void)
-{
+int noctui__detect_caps(void) {
     return mock.mock_caps;
 }
 
-int noctui__poll_stdin(int timeout_ms)
-{
+int noctui__poll_stdin(int timeout_ms) {
     (void)timeout_ms;
     return mock.stdin_available;
 }

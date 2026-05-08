@@ -44,8 +44,7 @@
  * Example:
  *   int *arr = xmalloc(10 * sizeof(int));
  */
-void *xmalloc(size_t n)
-{
+void *xmalloc(size_t n) {
     void *p = malloc(n);
     if (!p) {
         fprintf(stderr, "xmalloc: out of memory (%zu bytes)\n", n);
@@ -65,8 +64,7 @@ void *xmalloc(size_t n)
  * Example:
  *   int *arr = xcalloc(10, sizeof(int));
  */
-void *xcalloc(size_t n, size_t s)
-{
+void *xcalloc(size_t n, size_t s) {
     void *p = calloc(n, s);
     if (!p) {
         fprintf(stderr, "xcalloc: out of memory"
@@ -88,8 +86,7 @@ void *xcalloc(size_t n, size_t s)
  * Example:
  *   arr = xrealloc(arr, 20 * sizeof(int));
  */
-void *xrealloc(void *p, size_t n)
-{
+void *xrealloc(void *p, size_t n) {
     void *q = realloc(p, n);
     if (!q) {
         fprintf(stderr, "xrealloc: out of memory (%zu bytes)\n", n);
@@ -111,8 +108,7 @@ void *xrealloc(void *p, size_t n)
  *   int *arr = xmalloc(10 * sizeof(int));
  *   xfree_(&arr);  // arr is now NULL
  */
-void xfree_(void **p)
-{
+void xfree_(void **p) {
     if (p && *p) {
         free(*p);
         *p = NULL;

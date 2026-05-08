@@ -32,8 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(void)
-{
+int main(void) {
     noctuiCtx *ctx = noctui_init();
     if (!ctx) {
         perror("noctui_init");

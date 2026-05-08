@@ -32,8 +32,7 @@
 
 #include "../noctui.h"
 
-TEST(attr, default_creates_no_text_attrs)
-{
+TEST(attr, default_creates_no_text_attrs) {
     NoctuiAttr a = noctui_attr_default(0);
     ASSERT_EQ((int)(a & 0xFF), 0);
     ASSERT_EQ((int)((a >> 8) & 0xFF),
@@ -42,15 +41,13 @@ TEST(attr, default_creates_no_text_attrs)
     TEST_SUCCESS;
 }
 
-TEST(attr, default_with_bold)
-{
+TEST(attr, default_with_bold) {
     NoctuiAttr a = noctui_attr_default(NOCTUI_ATTR_BOLD);
     ASSERT_EQ((int)(a & 0xFF), NOCTUI_ATTR_BOLD);
     TEST_SUCCESS;
 }
 
-TEST(attr, attr_256_stores_indices)
-{
+TEST(attr, attr_256_stores_indices) {
     NoctuiAttr a = noctui_attr_256(42, 13, NOCTUI_ATTR_UNDERLINE);
     int fg = (int)((a >> 40) & 0xFF);
     int bg = (int)((a >> 16) & 0xFF);
@@ -59,15 +56,13 @@ TEST(attr, attr_256_stores_indices)
     TEST_SUCCESS;
 }
 
-TEST(attr, strerror_returns_non_null)
-{
+TEST(attr, strerror_returns_non_null) {
     const char *s = noctui_strerror(NOCTUI_OK);
     ASSERT(s != NULL);
     TEST_SUCCESS;
 }
 
-TEST(attr, strerror_unknown)
-{
+TEST(attr, strerror_unknown) {
     const char *s = noctui_strerror(-999);
     ASSERT(s != NULL);
     TEST_SUCCESS;

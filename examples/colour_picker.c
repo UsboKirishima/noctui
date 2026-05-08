@@ -40,8 +40,7 @@ static const uint8_t levels[] = {
     0, 36, 72, 108, 144, 180, 216, 255
 };
 
-int main(void)
-{
+int main(void) {
     noctuiCtx *ctx = noctui_init();
     if (!ctx) {
         perror("noctui_init");

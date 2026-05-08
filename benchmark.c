@@ -40,16 +40,14 @@
 #include <time.h>
 
 /* Return the current monotonic time in seconds. */
-static double now_sec(void)
-{
+static double now_sec(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 
 /* Benchmark: fill screen with horizontal lines. */
-static int bench_fill(noctuiCtx *ctx)
-{
+static int bench_fill(noctuiCtx *ctx) {
     int w = noctui_width(ctx);
     int h = noctui_height(ctx);
     int frames = 200;
@@ -71,8 +69,7 @@ static int bench_fill(noctuiCtx *ctx)
 }
 
 /* Benchmark: draw box and centred text. */
-static int bench_box(noctuiCtx *ctx)
-{
+static int bench_box(noctuiCtx *ctx) {
     int w = noctui_width(ctx);
     int h = noctui_height(ctx);
     int frames = 200;
@@ -94,8 +91,7 @@ static int bench_box(noctuiCtx *ctx)
     return 0;
 }
 
-int main(void)
-{
+int main(void) {
     printf("NocTUI Benchmark\n");
     printf("================\n\n");
 
