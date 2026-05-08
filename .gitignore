@@ -1,0 +1,10 @@
+SPECIFICATIONS/
+*.o
+*.a
+*.so
+test/test_attr
+test/test_cell
+examples/hello
+examples/form
+examples/colour_picker
+benchmark

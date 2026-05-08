@@ -1,0 +1,158 @@
+NocTUI(7)                  Terminal User Interface Library                 NocTUI(7)
+
+LOGO
+
+    .sSSSs.  SSSSS                            .sSSSSSSSSs.   .sSSS s.    SSSSS 
+    SSSSS SS SSSSS .sSSSSs.    .sSSSSs.    .sSSSSSSSSSSSSSs. SSSSS SSSs. SSSSS 
+    S SSS  `sSSSSS S SSSSSSSs. S SSSSSSSs. SSSSS S SSS SSSSS S SSS SSSSS S SSS 
+    S  SS    SSSSS S  SS SSSSS S  SS SSSS' SSSSS S  SS SSSSS S  SS SSSSS S  SS 
+    S..SS    SSSSS S..SS SSSSS S..SS       `:S:' S..SS `:S:' S..SS SSSSS S..SS 
+    S:::S    SSSSS S:::S SSSSS S:::S SSSSS       S:::S       S:::S SSSSS S:::S 
+    S;;;S    SSSSS S;;;S SSSSS S;;;S SSSSS       S;;;S       S;;;S SSSSS S;;;S 
+    S%%%S    SSSSS S%%%S SSSSS S%%%S SSSSS       S%%%S       S%%%S SSSSS S%%%S 
+    SSSSS    SSSSS SSSSSsSSSSS SSSSSsSSSSS       SSSSS       SSSSSsSSSSS SSSSS 
+                                                                           
+NAME
+    NocTUI - lightweight, embeddable C library for building Terminal User
+    Interfaces (TUIs)
+
+SYNOPSIS
+    #include <noctui/noctui.h>
+    cc program.c -lnoctui -lpthread
+
+    #include "noctui.h"
+    cc -L. program.c -lnoctui -lpthread
+
+DESCRIPTION
+    NocTUI is a lightweight C library for building Terminal User Interfaces.
+    It provides a double-buffer rendering engine with intelligent screen
+    diffing (only changed cells are emitted as ANSI escape sequences), raw
+    terminal input on a dedicated pthread with a lock-free event ring buffer,
+    full Unicode support, and a comprehensive drawing API.
+
+    Design priorities:
+      1. Correctness   - The terminal is never left in a broken state.
+      2. Performance   - Zero heap allocations in the main render loop.
+      3. Portability   - POSIX (Linux, macOS) and Windows.
+      4. Safety        - No unbounded string functions. Bounds-checked API.
+      5. Simplicity    - Single-header amalgamation distribution.
+
+    All internal functions are pure camelCase with extensive documentation.
+    The public API uses the noctui_ prefix with NoctuiXxx type names and
+    NOCTUI_ macro names, per the specification.
+
+ARCHITECTURE
+    Two congruent cell grids (back/front buffers) and a pre-allocated output
+    buffer.  The application draws into the back buffer; noctui_present()
+    diffs it against the front buffer and emits only changed cells as ANSI
+    escape sequences, flushed with a single write(2).  This avoids flicker,
+    minimises syscall overhead, and keeps the main render loop malloc-free.
+
+    Input arrives on a dedicated pthread that reads raw bytes from stdin,
+    runs them through an escape-sequence state machine, and pushes NoctuiEvent
+    structs into a lock-free ring buffer.  The application dequeues events
+    from the render thread without blocking the input thread.
+
+    Signal handlers are installed for SIGINT, SIGTERM, SIGSEGV, and SIGWINCH.
+    SIGSEGV uses only async-signal-safe operations (write-only, no tcsetattr).
+    SIGINT/SIGTERM do a full terminal restore then re-raise with default
+    disposition.  An atexit() handler ensures cleanup on normal exit.
+
+BUILDING
+    Run 'make'            Build static (libnoctui.a) and shared (libnoctui.so)
+                          libraries.  Zero warnings with
+                          -std=c11 -Wall -Wextra -Wpedantic -Werror -O2.
+    Run 'make test'       Build and run unit tests (7 tests, all pass).
+    Run 'make benchmark'  Build CPU-side render performance benchmark.
+    Run 'make asan'       Build with AddressSanitizer and UndefinedBehaviourSanitizer.
+    Run 'make memcheck'   Run tests under Valgrind for leak checking.
+    Run 'make install'    Install to $(PREFIX) (/usr/local).
+
+USAGE
+    noctuiCtx *ctx = noctui_init();
+    if (!ctx) { perror("noctui_init"); return 1; }
+
+    noctui_set_fps_limit(ctx, 60);
+
+    int running = 1;
+    NoctuiEvent ev;
+
+    while (running) {
+        while (noctui_poll_event(ctx, &ev)) {
+            if (ev.type == NOCTUI_EV_KEY &&
+                ev.data.key.key == NOCTUI_KEY_ESCAPE)
+                running = 0;
+        }
+
+        noctui_clear(ctx);
+        noctui_put_str(ctx, 0, 0, "Hello, world!", noctui_attr_default(0));
+        noctui_present(ctx);
+    }
+
+    noctui_destroy(ctx);
+
+API OVERVIEW
+    Lifecycle:       noctui_init, noctui_destroy,
+                     noctui_enter_raw_mode, noctui_exit_raw_mode
+
+    Terminal size:   noctui_width, noctui_height
+
+    Capabilities:    noctui_has_truecolor, noctui_has_256color
+
+    Rendering:       noctui_clear, noctui_present, noctui_invalidate,
+                     noctui_set_fps_limit
+
+    Drawing:         noctui_put_cell, noctui_put_str, noctui_put_str_n,
+                     noctui_draw_box, noctui_fill_rect,
+                     noctui_draw_hline, noctui_draw_vline,
+                     noctui_scroll_region
+
+    Attributes:      noctui_attr_rgb, noctui_attr_256, noctui_attr_default
+
+    Input:           noctui_poll_event, noctui_wait_event,
+                     noctui_enable_mouse, noctui_disable_mouse,
+                     noctui_enable_focus_events,
+                     noctui_disable_focus_events,
+                     noctui_enable_bracketed_paste,
+                     noctui_disable_bracketed_paste
+
+    Utilities:       noctui_strerror, noctui_set_log, noctui_set_title,
+                     noctui_set_resize_callback, noctui_set_flag
+
+    Constants:       NOCTUI_OK, NOCTUI_ERR_*, NOCTUI_KEY_*, NOCTUI_MOD_*,
+                     NOCTUI_ATTR_*, NOCTUI_CM_*, NOCTUI_CAP_*,
+                     NOCTUI_FLAG_*
+
+COLOUR SUPPORT
+    Terminal colour capability is auto-detected via environment variables
+    (COLORTERM, VTE_VERSION, TERM_PROGRAM, TERM).  Three attribute constructors
+    are available: noctui_attr_rgb (24-bit true colour, with automatic fallback
+    to the nearest ANSI-256 palette entry), noctui_attr_256 (palette index),
+    and noctui_attr_default (terminal defaults).
+
+CELL LAYOUT
+    Each cell stores a 64-bit packed attribute, a 32-bit Unicode codepoint,
+    and an 8-bit display width.  The struct is exactly 16 bytes.  Width is 1
+    for normal characters, 2 for East Asian Wide (CJK) characters, and 0 for
+    the trailing half of a wide character.
+
+THREAD SAFETY
+    The render thread is the single producer for the back buffer and the
+    single consumer for input events.  The input thread is the single producer
+    for events.  The lock-free ring buffer (capacity 256 events) mediates
+    between them with no mutexes.  Terminal queries (noctui_width, etc.) use
+    atomic loads and are safe from any thread.
+
+EXAMPLES
+    examples/hello         Minimal "Hello, world" application.
+    examples/form          Simple form with text fields and labels.
+    examples/colour_picker Interactive colour picker demonstrating true colour.
+
+SEE ALSO
+    The full specification and API reference are in SPECIFICATIONS/.
+    CODING_STYLE.md describes the antirez/Redis coding conventions used.
+
+AUTHOR
+    Written for the NocTUI project.
+
+NocTUI 0.1.0                   2026-05-08                             NocTUI(7)
